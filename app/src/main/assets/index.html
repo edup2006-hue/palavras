@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Palavras</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#1f2a37;--muted:#66758a;--line:#dbe3ec;--accent:#2f7fc1;--accent2:#e6f1fa;--ok:#2a9d6e;--danger:#c0392b;--r:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45}
+input,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+/* home */
+.top{display:flex;align-items:center;gap:16px;padding:14px 20px;position:sticky;top:0;background:var(--bg);z-index:2}
+.top h1{font-size:1.5rem;flex:0 0 auto}
+.chips{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+.chip{padding:10px 18px;border-radius:99px;background:#e3ebf4;font-weight:600}
+.chip.on{background:var(--accent);color:#fff}
+.gear{width:48px;height:48px;border-radius:50%;background:#e3ebf4;font-size:1.4rem;opacity:.5;user-select:none;-webkit-user-select:none;touch-action:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;padding:8px 20px 40px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:0 2px 8px #1f2a3714;padding:12px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.card:active{transform:scale(.98)}
+.pic{aspect-ratio:1;border-radius:14px;background:#f7f9fc;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
+.ph{font-size:4rem;font-weight:700;color:#9db4cc}
+.lbl{font-size:1.35rem;font-weight:700;overflow-wrap:anywhere}
+.empty{padding:40px 24px;color:var(--muted);text-align:center;font-size:1.1rem}
+/* overlays */
+.overlay{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:10;display:flex;flex-direction:column}
+.overlay.ed{z-index:12}
+.scrim{position:fixed;inset:0;background:#0f1a2a66;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:var(--r);padding:20px;max-width:760px;width:100%;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1f2a37;color:#fff;padding:12px 20px;border-radius:99px;z-index:40;max-width:90vw;text-align:center}
+.btn{padding:12px 20px;border-radius:14px;background:var(--accent);color:#fff;font-weight:700}
+.btn.sec{background:var(--accent2);color:var(--accent)}
+.btn.dang{background:#fbe9e7;color:var(--danger)}
+.btn.big{padding:16px 24px;font-size:1.1rem}
+.btn.sm{padding:8px 12px;font-size:.9rem;border-radius:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+.grow{flex:1}
+input[type=text],input[type=password],input[type=search],input[type=url]{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:1.05rem}
+input.pin{text-align:center;letter-spacing:.4em;font-size:1.6rem}
+.cfgtop{display:flex;align-items:center;justify-content:space-between;padding:14px 20px}
+.tabs{display:flex;gap:8px;padding:0 20px 10px;flex-wrap:wrap}
+.tab{padding:10px 18px;border-radius:12px;background:#e3ebf4;font-weight:600}
+.tab.on{background:var(--accent);color:#fff}
+.cfgbody{padding:6px 20px 40px;display:flex;flex-direction:column;gap:12px;max-width:980px;width:100%;margin:0 auto}
+.item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 1px 4px #1f2a370f}
+.item .th{width:56px;height:56px;border-radius:10px;background:#f1f5f9;object-fit:contain;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-weight:700;color:#9db4cc;overflow:hidden}
+.item .nm{flex:1;font-weight:700;font-size:1.1rem;overflow-wrap:anywhere}
+.badge{font-size:.8rem;background:var(--accent2);color:var(--accent);padding:2px 8px;border-radius:99px;margin-left:6px;white-space:nowrap}
+.panel{background:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 4px #1f2a370f}
+.panel h3{font-size:1.05rem}
+.edbody{padding:6px 20px 40px;display:flex;flex-direction:column;gap:14px;max-width:820px;width:100%;margin:0 auto}
+.prev{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.prev img{max-width:160px;max-height:120px;border-radius:12px;background:#f1f5f9;object-fit:contain}
+.prev video{max-width:240px;max-height:160px;border-radius:12px;background:#000}
+.prev audio{max-width:100%}
+.sw{display:flex;align-items:center;gap:12px;padding:6px 0}
+.sw input{width:26px;height:26px}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden}
+th,td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+.res{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px}
+.res .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.res img{width:84px;height:84px;object-fit:contain;background:#f7f9fc;border-radius:10px}
+.res video{width:150px;border-radius:8px;background:#000}
+.res audio{width:230px;max-width:100%}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.rgrid .res{flex-direction:column;text-align:center}
+.rgrid .res img{width:100%;height:110px}
+/* viewer */
+.viewer{background:#fff;padding:12px 16px 16px;gap:10px;overflow:hidden}
+.vx{position:absolute;top:12px;right:12px;width:56px;height:56px;border-radius:50%;background:#e3ebf4;font-size:1.5rem;z-index:2}
+.vgrid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px;margin-top:56px}
+.vgrid.withmouth{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+@media (min-aspect-ratio:1/1){.vgrid.withmouth{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.vgrid{margin-top:0}}
+.vstage{min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;background:#f7f9fc;border-radius:var(--r);overflow:hidden;padding:8px}
+.vimg{max-width:100%;max-height:100%;object-fit:contain}
+.vph{font-size:min(18vw,9rem);font-weight:800;color:#9db4cc;text-align:center;overflow-wrap:anywhere}
+.vmouth{min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;background:#fdf6ee;border-radius:var(--r);overflow:hidden}
+.vmouth svg{width:100%;height:100%}
+.vword{text-align:center;font-size:clamp(2rem,7vw,4rem);font-weight:800;letter-spacing:.02em;overflow-wrap:anywhere}
+.vctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.vb{min-width:110px;padding:14px 20px;border-radius:18px;background:var(--accent);color:#fff;font-size:1.2rem;font-weight:700}
+.vb.alt{background:var(--accent2);color:var(--accent)}
+.vb.tr{background:#e9f6ef;color:var(--ok)}
+.capv{width:100%;max-height:50vh;background:#000;border-radius:12px}
+.meter{font-size:3rem;text-align:center;padding:20px}
+.rec{color:var(--danger);font-weight:700}
+</style>
+</head>
+<body>
+<div id="home"></div>
+<script>
+'use strict';
+/* ====================== utilidades ====================== */
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v === false || v == null) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (k in el) { try { el[k] = v; } catch (e) { el.setAttribute(k, v); } }
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat(2)) {
+    if (kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let toastEl = null;
+function toast(msg, ms = 2400) {
+  if (toastEl) toastEl.remove();
+  const t = toastEl = h('div', { class: 'toast' }, msg);
+  document.body.append(t);
+  setTimeout(() => { if (toastEl === t) { t.remove(); toastEl = null; } }, ms);
+}
+const backStack = [];
+function pushBack(fn) { backStack.push(fn); return fn; }
+function popBack(fn) { const i = backStack.lastIndexOf(fn); if (i >= 0) backStack.splice(i, 1); }
+window.__onBack = () => { const fn = backStack[backStack.length - 1]; if (fn) { fn(); return true; } return false; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') window.__onBack(); });
+
+function modal(content, opts = {}) {
+  const scrim = h('div', { class: 'scrim' });
+  const box = h('div', { class: 'modal' }, content);
+  scrim.append(box);
+  document.body.append(scrim);
+  let closed = false;
+  const api = { box, close() { if (closed) return; closed = true; scrim.remove(); popBack(api.back); if (opts.onClose) opts.onClose(); } };
+  api.back = pushBack(() => api.close());
+  scrim.addEventListener('pointerdown', e => { if (e.target === scrim && !opts.sticky) api.close(); });
+  return api;
+}
+function confirmModal(msg, okLabel = 'Confirmar', danger = false) {
+  return new Promise(res => {
+    const m = modal(h('div', { class: 'modal-in' },
+      h('h3', null, msg),
+      h('div', { class: 'row end' },
+        h('button', { class: 'btn sec', onclick: () => { res(false); m.close(); } }, 'Cancelar'),
+        h('button', { class: 'btn' + (danger ? ' dang' : ''), onclick: () => { res(true); m.close(); } }, okLabel))
+    ), { onClose: () => res(false) });
+  });
+}
+function promptPin(title, hint) {
+  return new Promise(res => {
+    const inp = h('input', { type: 'password', inputMode: 'numeric', maxLength: 8, class: 'pin', autocomplete: 'off' });
+    const done = v => { res(v); m.close(); };
+    const m = modal(h('div', { class: 'modal-in', style: 'display:flex;flex-direction:column;gap:12px' },
+      h('h3', null, title), hint ? h('p', { class: 'muted small', style: 'margin:0' }, hint) : null, inp,
+      h('div', { class: 'row end' },
+        h('button', { class: 'btn sec', onclick: () => done(null) }, 'Cancelar'),
+        h('button', { class: 'btn', onclick: () => done(inp.value) }, 'OK'))
+    ), { onClose: () => res(null) });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(inp.value); });
+    setTimeout(() => inp.focus(), 60);
+  });
+}
+async function hashPin(pin) {
+  try {
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('palavras|' + pin));
+    return Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch (e) { return 'plain|' + pin; }
+}
+function attachLongPress(el, ms, fn) {
+  let t = null;
+  const stop = () => { if (t) { clearTimeout(t); t = null; } };
+  el.addEventListener('pointerdown', () => { stop(); t = setTimeout(() => { t = null; fn(); }, ms); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, stop));
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+function pickFile(accept) {
+  return new Promise(res => {
+    const inp = h('input', { type: 'file', accept, style: 'display:none' });
+    inp.addEventListener('change', () => { res(inp.files && inp.files[0] ? inp.files[0] : null); inp.remove(); });
+    inp.addEventListener('cancel', () => { res(null); inp.remove(); });
+    document.body.append(inp);
+    inp.click();
+  });
+}
+async function fileToBlob(file) { return new Blob([await file.arrayBuffer()], { type: file.type || guessType(file.name) }); }
+function guessType(name) {
+  const e = (name.split('.').pop() || '').toLowerCase();
+  return ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', mp3: 'audio/mpeg', ogg: 'audio/ogg', oga: 'audio/ogg', wav: 'audio/wav', m4a: 'audio/mp4', webm: 'video/webm', mp4: 'video/mp4', opus: 'audio/ogg' })[e] || '';
+}
+const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'audio/webm': 'weba', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'video/webm': 'webm', 'video/mp4': 'mp4', 'video/ogg': 'ogv' };
+const extOf = b => EXT[(b.type || '').split(';')[0]] || 'bin';
+function fmtSize(n) { return n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB'; }
+
+/* ====================== banco de dados (IndexedDB) ====================== */
+const DB = (() => {
+  let db;
+  const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const store = (s, mode) => db.transaction(s, mode || 'readonly').objectStore(s);
+  return {
+    open() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open('palavras-db', 1);
+        r.onupgradeneeded = () => {
+          const d = r.result;
+          d.createObjectStore('words', { keyPath: 'id', autoIncrement: true });
+          d.createObjectStore('logs', { keyPath: 'id', autoIncrement: true });
+          d.createObjectStore('meta');
+        };
+        r.onsuccess = () => { db = r.result; res(); };
+        r.onerror = () => rej(r.error);
+      });
+    },
+    all: s => req(store(s).getAll()),
+    get: (s, k) => req(store(s).get(k)),
+    put: (s, v, k) => req(k === undefined ? store(s, 'readwrite').put(v) : store(s, 'readwrite').put(v, k)),
+    del: (s, k) => req(store(s, 'readwrite').delete(k)),
+    clear: s => req(store(s, 'readwrite').clear())
+  };
+})();
+
+/* ====================== estado ====================== */
+const DEFAULTS = { autoplay: true, mouth: true, train: false, slowRate: 0.6, ttsRate: 0.8 };
+const S = { words: [], settings: { ...DEFAULTS }, filter: 'all', pinHash: null };
+async function loadAll() {
+  const ws = await DB.all('words');
+  ws.sort((a, b) => (a.order ?? a.id) - (b.order ?? b.id));
+  S.words = ws;
+  S.settings = { ...DEFAULTS, ...((await DB.get('meta', 'settings')) || {}) };
+  S.pinHash = (await DB.get('meta', 'pin')) || null;
+}
+const saveSettings = () => DB.put('meta', S.settings, 'settings');
+function logEvent(w, type) { if (w && w.id != null) DB.put('logs', { wordId: w.id, ts: Date.now(), type }).catch(() => {}); }
+const nextOrder = () => Math.max(0, ...S.words.map(w => w.order ?? w.id)) + 1;
+
+/* ====================== rede (nativa no app / fetch no navegador) ====================== */
+const Net = {
+  pending: new Map(),
+  async blob(url) {
+    if (window.Android && window.Android.download) {
+      const id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      const r = await new Promise(res => { Net.pending.set(id, res); window.Android.download(id, url); });
+      if (!r.ok) throw new Error('Falha no download');
+      try {
+        const resp = await fetch('/dl/' + id);
+        const b = await resp.blob();
+        return new Blob([b], { type: r.mime || b.type });
+      } finally { window.Android.deleteDl(id); }
+    }
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    return await resp.blob();
+  },
+  async json(url) { return JSON.parse(await (await Net.blob(url)).text()); }
+};
+window.__dlDone = (id, ok, mime) => { const f = Net.pending.get(id); if (f) { Net.pending.delete(id); f({ ok, mime }); } };
+
+/* ====================== voz do aparelho (TTS) ====================== */
+const TTS = {
+  cb: null,
+  speak(text, rate, onstart, onend) {
+    this.cb = { onstart, onend };
+    if (window.Android && window.Android.speak) { window.Android.speak(text, rate); return; }
+    if ('speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'pt-BR'; u.rate = rate;
+      u.onstart = () => onstart && onstart();
+      u.onend = u.onerror = () => onend && onend();
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } else { onstart && onstart(); setTimeout(() => onend && onend(), 900); }
+  },
+  stop() {
+    this.cb = null;
+    if (window.Android && window.Android.stopSpeak) window.Android.stopSpeak();
+    else if ('speechSynthesis' in window) speechSynthesis.cancel();
+  }
+};
+window.__ttsStart = () => { if (TTS.cb && TTS.cb.onstart) TTS.cb.onstart(); };
+window.__ttsDone = () => { if (TTS.cb && TTS.cb.onend) TTS.cb.onend(); };
+
+/* ====================== salvar arquivos (backup / CSV) ====================== */
+function blobToB64(blob) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(String(fr.result).split(',')[1] || '');
+    fr.onerror = () => rej(fr.error);
+    fr.readAsDataURL(blob);
+  });
+}
+async function saveFile(name, blob) {
+  if (window.Android && window.Android.beginSave) {
+    if (!window.Android.beginSave(name, blob.type || 'application/octet-stream')) throw new Error('Não foi possível criar o arquivo');
+    const CH = 3 * 256 * 1024;
+    for (let o = 0; o < blob.size; o += CH) window.Android.writeChunk(await blobToB64(blob.slice(o, o + CH)));
+    return window.Android.endSave();
+  }
+  const u = URL.createObjectURL(blob);
+  const a = h('a', { href: u, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 10000);
+  return name;
+}
+
+/* ====================== ZIP simples (sem compressão) ====================== */
+const crcTable = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = crcTable[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0, cdSize = 0;
+  for (const f of files) {
+    const blob = f.data instanceof Blob ? f.data : new Blob([f.data]);
+    const u8 = new Uint8Array(await blob.arrayBuffer());
+    const crc = crc32(u8), name = enc.encode(f.name);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(12, 0x21, true); lh.setUint32(14, crc, true); lh.setUint32(18, u8.length, true); lh.setUint32(22, u8.length, true); lh.setUint16(26, name.length, true);
+    parts.push(lh.buffer, name, u8);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(14, 0x21, true); ch.setUint32(16, crc, true); ch.setUint32(20, u8.length, true); ch.setUint32(24, u8.length, true); ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+    central.push(ch.buffer, name);
+    cdSize += 46 + name.length;
+    offset += 30 + name.length + u8.length;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end.buffer], { type: 'application/zip' });
+}
+async function readZip(file) {
+  const buf = await file.arrayBuffer(), dv = new DataView(buf);
+  let e = buf.byteLength - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('Arquivo ZIP inválido');
+  const n = dv.getUint16(e + 10, true);
+  let p = dv.getUint32(e + 16, true);
+  const dec = new TextDecoder(), out = {};
+  for (let i = 0; i < n; i++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('ZIP corrompido');
+    const method = dv.getUint16(p + 10, true), cs = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = dec.decode(new Uint8Array(buf, p + 46, nl));
+    if (method !== 0) throw new Error('ZIP com compressão não suportado');
+    const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+    out[name] = new Blob([buf.slice(start, start + cs)]);
+    p += 46 + nl + el + cl;
+  }
+  return out;
+}
+
+/* ====================== boca animada ====================== */
+const V = {
+  REST: { o: .02, w: 1, r: 0, tt: 0, bt: 0, tg: 0, ll: 0 },
+  M: { o: 0, w: .92, r: 0, tt: 0, bt: 0, tg: 0, ll: 0 },
+  A: { o: 1, w: 1.05, r: 0, tt: .25, bt: .15, tg: .1, ll: 0 },
+  E: { o: .62, w: 1.15, r: 0, tt: .6, bt: .35, tg: .25, ll: 0 },
+  I: { o: .42, w: 1.28, r: 0, tt: .9, bt: .7, tg: .3, ll: 0 },
+  O: { o: .7, w: .7, r: .8, tt: .1, bt: 0, tg: .1, ll: 0 },
+  U: { o: .34, w: .55, r: 1, tt: 0, bt: 0, tg: 0, ll: 0 },
+  FV: { o: .5, w: 1, r: 0, tt: 1, bt: 0, tg: 0, ll: 1 },
+  T: { o: .42, w: 1.05, r: 0, tt: .9, bt: .2, tg: 1, ll: 0 },
+  S: { o: .3, w: 1.18, r: 0, tt: .9, bt: .9, tg: .3, ll: 0 },
+  SH: { o: .4, w: .85, r: .5, tt: .7, bt: .7, tg: .4, ll: 0 },
+  R: { o: .45, w: 1, r: .1, tt: .5, bt: .1, tg: .8, ll: 0 },
+  K: { o: .5, w: 1, r: 0, tt: .1, bt: .1, tg: .5, ll: 0 }
+};
+const VKEYS = ['o', 'w', 'r', 'tt', 'bt', 'tg', 'll'];
+const isV = c => /[aáàâãeéêiíoóôõuúü]/.test(c);
+/* Aproximação de fonética do português do Brasil → "visemas" (formas da boca). */
+function g2p(text) {
+  const words = text.toLowerCase().normalize('NFC').split(/[\s,.;:!?()\-_/]+/).filter(Boolean);
+  const out = [];
+  words.forEach((s, wi) => {
+    if (wi > 0) out.push({ v: 'REST', w: .5 });
+    const ph = [];
+    let i = 0, accent = -1;
+    while (i < s.length) {
+      const c = s[i], n = s[i + 1] || '', n2 = s[i + 2] || '', last = i === s.length - 1;
+      if (c === 'c' && n === 'h') { ph.push({ v: 'SH', w: .7 }); i += 2; continue; }
+      if (c === 'l' && n === 'h') { ph.push({ v: 'I', w: .35 }, { v: 'T', w: .5 }); i += 2; continue; }
+      if (c === 'n' && n === 'h') { ph.push({ v: 'I', w: .3 }, { v: 'T', w: .5 }); i += 2; continue; }
+      if (c === 'r' && n === 'r') { ph.push({ v: 'R', w: .7 }); i += 2; continue; }
+      if (c === 's' && n === 's') { ph.push({ v: 'S', w: .7 }); i += 2; continue; }
+      if (c === 's' && n === 'c' && /[eéêií]/.test(n2)) { ph.push({ v: 'S', w: .7 }); i += 2; continue; }
+      if ((c === 'q' || c === 'g') && n === 'u' && /[eéêií]/.test(n2)) { ph.push({ v: 'K', w: .5 }); i += 2; continue; }
+      if (c === 'h') { i++; continue; }
+      if (c === 'ã' || c === 'õ') {
+        if (n === 'o') { ph.push({ v: c === 'ã' ? 'A' : 'O', w: 1.1 }, { v: 'U', w: .7 }); accent = ph.length - 2; i += 2; continue; }
+        if (n === 'e') { ph.push({ v: c === 'ã' ? 'A' : 'O', w: 1.1 }, { v: 'I', w: .6 }); accent = ph.length - 2; i += 2; continue; }
+        ph.push({ v: c === 'ã' ? 'A' : 'O', w: 1.1 }); accent = ph.length - 1; i++; continue;
+      }
+      if (isV(c)) {
+        let v = 'A';
+        if (/[eéê]/.test(c)) v = (c === 'e' && last) ? 'I' : 'E';
+        else if (/[ií]/.test(c)) v = 'I';
+        else if (/[oóô]/.test(c)) v = (c === 'o' && last) ? 'U' : 'O';
+        else if (/[uúü]/.test(c)) v = 'U';
+        ph.push({ v, w: 1 });
+        if (/[áàâéêíóôú]/.test(c)) accent = ph.length - 1;
+        i++; continue;
+      }
+      let v = 'K', w = .5;
+      if ('bpm'.includes(c)) v = 'M';
+      else if ('fv'.includes(c)) v = 'FV';
+      else if ('tdnl'.includes(c)) v = 'T';
+      else if ('sz'.includes(c) || c === 'ç') v = 'S';
+      else if (c === 'x' || c === 'j') v = 'SH';
+      else if (c === 'c') v = /[eéêií]/.test(n) ? 'S' : 'K';
+      else if (c === 'g') v = /[eéêií]/.test(n) ? 'SH' : 'K';
+      else if (c === 'r') v = 'R';
+      else if (c === 'w') { v = 'U'; w = .6; }
+      else if (c === 'y') { v = 'I'; w = .6; }
+      ph.push({ v, w });
+      i++;
+    }
+    if (accent < 0) { for (let k = ph.length - 1; k >= 0; k--) if (['A', 'E', 'I', 'O', 'U'].includes(ph[k].v)) { accent = k; break; } }
+    if (accent >= 0) ph[accent].w *= 1.5;
+    out.push(...ph);
+  });
+  if (!out.length) out.push({ v: 'REST', w: 1 });
+  const total = out.reduce((a, p) => a + p.w, 0);
+  let acc = 0;
+  return out.map(p => { acc += p.w / total; return { v: p.v, e: acc }; });
+}
+function syllables(text) { return Math.max(1, (text.toLowerCase().match(/[aáàâãeéêiíoóôõuúü]+/g) || []).length); }
+const estDur = text => syllables(text) * 0.3 + 0.2;
+
+let mouthSeq = 0;
+function createMouth() {
+  const id = 'mc' + (++mouthSeq);
+  const wrap = h('div', { class: 'vmouth' });
+  wrap.innerHTML = `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-label="Boca falando">
+    <defs><clipPath id="${id}"><path class="cp"/></clipPath></defs>
+    <rect x="20" y="10" width="360" height="280" rx="130" fill="#f6d5b8"/>
+    <ellipse cx="168" cy="96" rx="9" ry="6" fill="#d9a98a"/><ellipse cx="232" cy="96" rx="9" ry="6" fill="#d9a98a"/>
+    <path class="inner" fill="#4a1620"/>
+    <g clip-path="url(#${id})">
+      <ellipse class="tongue" fill="#e8727f"/>
+      <rect class="tt" fill="#fff" rx="5"/><rect class="bt" fill="#fff" rx="5"/>
+      <ellipse class="ll" fill="#d65a6e"/>
+    </g>
+    <path class="lips" fill="none" stroke="#d65a6e" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>`;
+  const q = s => wrap.querySelector(s);
+  const el = { cp: q('.cp'), inner: q('.inner'), tongue: q('.tongue'), tt: q('.tt'), bt: q('.bt'), ll: q('.ll'), lips: q('.lips') };
+  const cur = { ...V.REST }, tgt = { ...V.REST };
+  let raf = 0, last = 0, mode = null;
+  function draw(p) {
+    const cx = 200, cy = 190, w = 88 * p.w * (1 - .28 * p.r), hh = p.o * 64 * (1 + .25 * p.r);
+    const hu = hh * .6, hl = hh * .72;
+    const d = `M${cx - w},${cy} C${cx - w * .5},${cy - hu} ${cx + w * .5},${cy - hu} ${cx + w},${cy} C${cx + w * .5},${cy + hl} ${cx - w * .5},${cy + hl} ${cx - w},${cy} Z`;
+    const top = cy - hu * .75, bot = cy + hl * .75;
+    el.cp.setAttribute('d', d); el.inner.setAttribute('d', d); el.lips.setAttribute('d', d);
+    el.lips.setAttribute('stroke-width', String(12 + 8 * p.r + 10 * Math.max(0, 1 - hh / 10)));
+    const set = (n, o) => { for (const k in o) n.setAttribute(k, String(o[k])); };
+    set(el.tt, { x: cx - w, y: top - 2, width: 2 * w, height: p.tt * 22 + 2 });
+    set(el.bt, { x: cx - w, y: bot - p.bt * 20, width: 2 * w, height: p.bt * 20 + 2 });
+    set(el.tongue, { cx, cy: (bot - 8) + ((cy - 4) - (bot - 8)) * p.tg, rx: w * .55, ry: 16 });
+    set(el.ll, { cx, cy: bot + 2 - p.ll * hh * .15, rx: w * .95, ry: hh * .32 * p.ll + 1 });
+  }
+  function pick(segs, p) { for (const s of segs) if (p <= s.e) return V[s.v]; return V.REST; }
+  function frame(ts) {
+    const dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts;
+    if (mode) {
+      const p = mode.drv.progress();
+      if (mode.drv.done() || performance.now() - mode.t0 > 20000) { mode = null; Object.assign(tgt, V.REST); }
+      else Object.assign(tgt, (p == null || p < 0 || p > 1) ? V.REST : pick(mode.segs, p));
+    }
+    const k = 1 - Math.exp(-dt * 28);
+    let moving = false;
+    for (const key of VKEYS) { cur[key] += (tgt[key] - cur[key]) * k; if (Math.abs(tgt[key] - cur[key]) > .002) moving = true; }
+    draw(cur);
+    raf = (mode || moving) ? requestAnimationFrame(frame) : 0;
+  }
+  draw(cur);
+  return {
+    el: wrap,
+    begin(text, drv) { mode = { segs: g2p(text), drv, t0: performance.now() }; if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } },
+    stop() { mode = null; Object.assign(tgt, V.REST); if (!raf) raf = requestAnimationFrame(frame); },
+    destroy() { mode = null; if (raf) cancelAnimationFrame(raf); raf = 0; }
+  };
+}
+function timedDriver(dur) { const t0 = performance.now(); return { progress: () => (performance.now() - t0) / 1000 / dur, done: () => (performance.now() - t0) / 1000 > dur + .3 }; }
+
+/* início/fim da voz dentro do áudio gravado (para sincronizar a boca) */
+const rangeCache = new Map();
+async function voiceRange(w) {
+  const key = w.id + ':' + w.audio.size;
+  if (rangeCache.has(key)) return rangeCache.get(key);
+  let r = null;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    const buf = await ctx.decodeAudioData(await w.audio.arrayBuffer());
+    if (ctx.close) ctx.close();
+    const ch = buf.getChannelData(0), win = Math.max(1, Math.floor(buf.sampleRate * .01)), n = Math.floor(ch.length / win);
+    const rms = new Float32Array(n);
+    let peak = 0;
+    for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < win; j++) { const x = ch[i * win + j]; s += x * x; } rms[i] = Math.sqrt(s / win); if (rms[i] > peak) peak = rms[i]; }
+    const th = Math.max(peak * .12, .004);
+    let a = 0, b = n - 1;
+    while (a < n && rms[a] < th) a++;
+    while (b > a && rms[b] < th) b--;
+    r = [Math.max(0, a * .01 - .03), Math.min(buf.duration, (b + 1) * .01 + .05)];
+    if (r[1] - r[0] < .1) r = [0, buf.duration];
+  } catch (e) { r = null; }
+  rangeCache.set(key, r);
+  return r;
+}
+
+/* ====================== captura (áudio / vídeo / foto) ====================== */
+function pickMime(video) {
+  const list = video ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'] : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  if (!window.MediaRecorder) return null;
+  return list.find(m => MediaRecorder.isTypeSupported(m)) || '';
+}
+function captureModal(kind) {
+  return new Promise(resolve => {
+    const video = kind === 'video', photo = kind === 'photo', maxSec = video ? 12 : 8;
+    let stream = null, rec = null, chunks = [], timer = null, facing = 'user', t0 = 0, finished = false;
+    const preview = (video || photo) ? h('video', { class: 'capv', muted: true, playsInline: true, autoplay: true }) : h('div', { class: 'meter' }, '🎙️');
+    const status = h('div', { class: 'muted' }, 'Preparando…');
+    const btnGo = h('button', { class: 'btn big', onclick: go, disabled: true }, photo ? '📷 Tirar foto' : '⏺ Gravar');
+    const btnFlip = (video || photo) ? h('button', { class: 'btn sec', onclick: () => { facing = facing === 'user' ? 'environment' : 'user'; start(); } }, '🔄 Trocar câmera') : null;
+    const title = photo ? 'Tirar foto' : video ? 'Gravar vídeo curto' : 'Gravar som';
+    const m = modal(h('div', { style: 'display:flex;flex-direction:column;gap:12px' },
+      h('h3', null, title), preview, status,
+      h('div', { class: 'row' }, btnGo, btnFlip, h('span', { class: 'grow' }), h('button', { class: 'btn sec', onclick: () => end(null) }, 'Cancelar'))
+    ), { sticky: true, onClose: () => end(null) });
+    function stopStream() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+    function end(blob) { if (finished) return; finished = true; clearInterval(timer); try { if (rec && rec.state !== 'inactive') { rec.onstop = null; rec.stop(); } } catch (e) {} stopStream(); resolve(blob); m.close(); }
+    async function start() {
+      stopStream();
+      try {
+        const c = (video || photo) ? { video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: video } : { audio: true };
+        stream = await navigator.mediaDevices.getUserMedia(c);
+        if (finished) { stopStream(); return; }
+        if (preview.tagName === 'VIDEO') { preview.srcObject = stream; preview.play().catch(() => {}); }
+        status.textContent = photo ? 'Enquadre e toque em “Tirar foto”.' : 'Toque em “Gravar” (máx. ' + maxSec + ' s).';
+        btnGo.disabled = false;
+      } catch (e) { status.textContent = 'Sem permissão para usar o microfone/câmera, ou o aparelho não tem.'; }
+    }
+    function go() {
+      if (photo) {
+        const v = preview, W = v.videoWidth || 640, H = v.videoHeight || 480, sc = Math.min(1, 900 / Math.max(W, H));
+        const cv = h('canvas', { width: Math.round(W * sc), height: Math.round(H * sc) });
+        cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
+        cv.toBlob(b => end(b), 'image/jpeg', .88);
+        return;
+      }
+      if (rec && rec.state === 'recording') { rec.stop(); return; }
+      if (!stream) return;
+      try {
+        const mt = pickMime(video);
+        rec = new MediaRecorder(stream, mt ? { mimeType: mt } : undefined);
+      } catch (e) { status.textContent = 'Gravação não suportada neste aparelho.'; return; }
+      chunks = [];
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = () => end(new Blob(chunks, { type: rec.mimeType || (video ? 'video/webm' : 'audio/webm') }));
+      rec.start(); t0 = Date.now();
+      btnGo.textContent = '⏹ Parar'; btnGo.disabled = false;
+      timer = setInterval(() => {
+        const s = (Date.now() - t0) / 1000;
+        status.textContent = '';
+        status.append(h('span', { class: 'rec' }, '● Gravando ' + s.toFixed(1) + ' s'));
+        if (s >= maxSec && rec.state === 'recording') rec.stop();
+      }, 150);
+    }
+    start();
+  });
+}
+
+/* ====================== busca na internet ====================== */
+const stripHtml = s => String(s || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+async function commonsSearch(q, kind) {
+  const filetype = kind === 'image' ? 'bitmap' : kind;
+  const qs = kind === 'audio'
+    ? ['intitle:"(por)" ' + q + ' filetype:audio', 'Pt-br ' + q + ' filetype:audio', q + ' filetype:audio']
+    : [q + ' filetype:' + filetype];
+  const found = new Map();
+  const runs = await Promise.allSettled(qs.map(async sq => {
+    const p = new URLSearchParams({ action: 'query', format: 'json', origin: '*', generator: 'search', gsrsearch: sq, gsrnamespace: '6', gsrlimit: '20', prop: 'imageinfo', iiprop: 'url|mime|size|extmetadata', iiurlwidth: '640' });
+    return Net.json('https://commons.wikimedia.org/w/api.php?' + p);
+  }));
+  let failed = 0;
+  runs.forEach(r => {
+    if (r.status !== 'fulfilled') { failed++; return; }
+    const pages = Object.values((r.value && r.value.query && r.value.query.pages) || {}).sort((a, b) => a.index - b.index);
+    for (const pg of pages) {
+      const ii = pg.imageinfo && pg.imageinfo[0];
+      if (!ii || found.has(pg.pageid)) continue;
+      if (kind === 'video' && ii.size > 60e6) continue;
+      if (kind === 'audio' && ii.size > 15e6) continue;
+      const md = ii.extmetadata || {};
+      const lic = (md.LicenseShortName && md.LicenseShortName.value) || 'licença não informada';
+      const art = stripHtml(md.Artist && md.Artist.value) || 'autor desconhecido';
+      const title = pg.title.replace(/^[^:]+:/, '').replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' ');
+      const pt = /\(por\)|\bpt-?br?\b|portugu/i.test(pg.title);
+      found.set(pg.pageid, {
+        title, badge: pt ? 'Português' : '', size: ii.size, mime: ii.mime,
+        dl: kind === 'image' ? (ii.thumburl || ii.url) : ii.url,
+        preview: { type: kind, src: kind === 'image' ? (ii.thumburl || ii.url) : ii.url, poster: ii.thumburl },
+        credit: title + ' — ' + art + ' — ' + lic + ' — Wikimedia Commons', pt
+      });
+    }
+  });
+  if (failed === qs.length) throw new Error('Sem conexão ou serviço indisponível');
+  return [...found.values()].sort((a, b) => (b.pt ? 1 : 0) - (a.pt ? 1 : 0));
+}
+async function arasaacSearch(q) {
+  const data = await Net.json('https://api.arasaac.org/v1/pictograms/pt/search/' + encodeURIComponent(q));
+  return (Array.isArray(data) ? data : []).slice(0, 30).map(p => ({
+    title: (p.keywords && p.keywords[0] && p.keywords[0].keyword) || q, badge: '', mime: 'image/png',
+    dl: `https://static.arasaac.org/pictograms/${p._id}/${p._id}_500.png`,
+    preview: { type: 'image', src: `https://static.arasaac.org/pictograms/${p._id}/${p._id}_300.png` },
+    credit: 'Pictograma ARASAAC (arasaac.org) — Gobierno de Aragón — CC BY-NC-SA (uso não comercial)'
+  }));
+}
+function searchModal(kind, query) {
+  return new Promise(resolve => {
+    const sources = {
+      audio: [{ id: 'ca', label: 'Sons (Wikimedia Commons)', run: q => commonsSearch(q, 'audio'), type: 'audio' }],
+      video: [{ id: 'cv', label: 'Vídeos (Wikimedia Commons)', run: q => commonsSearch(q, 'video'), type: 'video' }],
+      image: [{ id: 'ar', label: 'Pictogramas (ARASAAC)', run: arasaacSearch, type: 'image' }, { id: 'ci', label: 'Fotos (Wikimedia Commons)', run: q => commonsSearch(q, 'image'), type: 'image' }]
+    }[kind].concat([{ id: 'link', label: 'Link direto', type: kind }]);
+    let cur = sources[0], busy = false, closed = false;
+    const inp = h('input', { type: 'search', value: query || '', placeholder: 'Palavra para buscar' });
+    const linkInp = h('input', { type: 'url', placeholder: 'https://… (link direto para ' + ({ audio: 'um som .mp3/.ogg/.wav', video: 'um vídeo .mp4/.webm', image: 'uma imagem .png/.jpg' })[kind] + ')' });
+    const out = h('div', { style: 'display:flex;flex-direction:column;gap:10px' });
+    const tabs = h('div', { class: 'row' });
+    const note = h('p', { class: 'muted small', style: 'margin:0' },
+      kind === 'video' ? 'Vídeos do YouTube não podem ser baixados pelo app. Use gravação, arquivo do aparelho ou link direto de vídeo.' : kind === 'audio' ? 'Os arquivos baixados ficam salvos no app e funcionam sem internet.' : 'Os pictogramas ARASAAC são gratuitos para uso não comercial.');
+    const goBtn = h('button', { class: 'btn', onclick: () => run() }, 'Buscar');
+    const m = modal(h('div', { style: 'display:flex;flex-direction:column;gap:12px' },
+      h('div', { class: 'row' }, h('h3', { class: 'grow' }, 'Buscar na internet'), h('button', { class: 'btn sec', onclick: () => m.close() }, 'Fechar')),
+      tabs, h('div', { class: 'row' }, h('div', { class: 'grow' }, inp), goBtn), note, out),
+      { sticky: true, onClose: () => { closed = true; resolve(null); } });
+    function drawTabs() {
+      tabs.replaceChildren(...sources.map(s => h('button', { class: 'chip' + (s === cur ? ' on' : ''), onclick: () => { cur = s; drawTabs(); out.replaceChildren(); inp.parentNode.parentNode.style.display = ''; draw(); } }, s.label)));
+      draw();
+    }
+    function draw() {
+      const isLink = cur.id === 'link';
+      inp.parentNode.parentNode.style.display = isLink ? 'none' : '';
+      if (isLink && !out.contains(linkInp)) {
+        out.replaceChildren(linkInp, h('div', { class: 'row end' }, h('button', { class: 'btn', onclick: () => use({ dl: linkInp.value.trim(), mime: '', credit: 'Link: ' + linkInp.value.trim() }) }, 'Baixar e usar')));
+      }
+    }
+    async function use(r) {
+      if (busy || !r.dl) return;
+      busy = true; toast('Baixando…', 60000);
+      try {
+        let b = await Net.blob(r.dl);
+        if (!b.type || b.type === 'application/octet-stream' || b.type === 'text/plain') b = new Blob([b], { type: r.mime || guessType(r.dl.split('?')[0]) || (kind === 'audio' ? 'audio/mpeg' : kind === 'video' ? 'video/mp4' : 'image/png') });
+        const okType = { audio: /^audio\//, video: /^video\//, image: /^image\// }[kind];
+        if (!okType.test(b.type)) throw new Error('O link não é ' + ({ audio: 'um áudio', video: 'um vídeo', image: 'uma imagem' })[kind]);
+        if (closed) return;
+        toast('Salvo no app ✓');
+        resolve({ blob: b, credit: r.credit }); closed = true; m.close();
+      } catch (e) { toast('Falha ao baixar: ' + (e.message || e)); }
+      finally { busy = false; }
+    }
+    function card(r) {
+      const t = h('div', { class: 't' }, h('b', null, r.title), r.badge ? h('span', { class: 'badge' }, r.badge) : null, r.size ? h('div', { class: 'muted small' }, fmtSize(r.size)) : null);
+      const useBtn = h('button', { class: 'btn sm', onclick: () => use(r) }, 'Usar');
+      if (r.preview.type === 'audio') return h('div', { class: 'res' }, t, h('audio', { controls: true, preload: 'none', src: r.preview.src }), useBtn);
+      if (r.preview.type === 'video') return h('div', { class: 'res' }, h('video', { controls: true, preload: 'none', poster: r.preview.poster || '', src: r.preview.src, playsInline: true }), t, useBtn);
+      return h('div', { class: 'res' }, h('img', { src: r.preview.src, alt: r.title, loading: 'lazy' }), t, useBtn);
+    }
+    async function run() {
+      if (cur.id === 'link') return;
+      const q = inp.value.trim();
+      if (!q) { toast('Digite o que buscar'); return; }
+      if (navigator.onLine === false) { out.replaceChildren(h('p', { class: 'muted' }, 'Sem internet. Conecte-se para buscar; o que for salvo funciona offline.')); return; }
+      out.replaceChildren(h('p', { class: 'muted' }, 'Buscando…'));
+      try {
+        const rs = await cur.run(q);
+        if (closed) return;
+        if (!rs.length) { out.replaceChildren(h('p', { class: 'muted' }, 'Nada encontrado. Tente outra palavra (ex.: sem acento, no singular).')); return; }
+        const box = cur.type === 'image' ? h('div', { class: 'rgrid' }, rs.map(card)) : h('div', { style: 'display:flex;flex-direction:column;gap:10px' }, rs.map(card));
+        out.replaceChildren(box);
+      } catch (e) { if (!closed) out.replaceChildren(h('p', { class: 'muted' }, 'Não foi possível buscar: ' + (e.message || e))); }
+    }
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+    drawTabs();
+    if (query && navigator.onLine !== false) run();
+  });
+}
+
+/* ====================== tela principal ====================== */
+let thumbUrls = [];
+function visibleWords() { return S.filter === 'target' ? S.words.filter(w => w.target) : S.words; }
+function renderHome() {
+  thumbUrls.forEach(u => URL.revokeObjectURL(u)); thumbUrls = [];
+  const root = $('#home'); root.replaceChildren();
+  const list = visibleWords();
+  const chip = (label, f) => h('button', { class: 'chip' + (S.filter === f ? ' on' : ''), onclick: () => { S.filter = f; renderHome(); } }, label);
+  const gear = h('button', { class: 'gear', 'aria-label': 'Modo adulto (segure por 1 segundo)', title: 'Segure por 1 segundo' }, '⚙');
+  attachLongPress(gear, 1100, enterAdult);
+  root.append(h('header', { class: 'top' }, h('h1', null, 'Palavras'), h('div', { class: 'chips' }, S.words.some(w => w.target) ? [chip('Todas', 'all'), chip('⭐ Alvos', 'target')] : null), gear));
+  if (!list.length) root.append(h('div', { class: 'empty' }, S.words.length ? 'Nenhuma palavra marcada como alvo.' : 'Nenhuma palavra ainda. Segure o ⚙ por 1 segundo para abrir o modo adulto e criar palavras.'));
+  const grid = h('main', { class: 'grid' });
+  list.forEach((w, i) => {
+    let pic;
+    if (w.img) { const u = URL.createObjectURL(w.img); thumbUrls.push(u); pic = h('img', { src: u, alt: '', draggable: false }); }
+    else pic = h('div', { class: 'ph' }, w.text.slice(0, 1).toUpperCase());
+    grid.append(h('button', { class: 'card', onclick: () => openViewer(list, i) }, h('div', { class: 'pic' }, pic), h('div', { class: 'lbl' }, w.text)));
+  });
+  root.append(grid);
+}
+async function enterAdult() {
+  if (document.querySelector('.scrim,.overlay')) return;
+  if (!S.pinHash) {
+    const p1 = await promptPin('Crie um PIN para o modo adulto', 'De 4 a 8 números. Ele impede que a criança altere as palavras.');
+    if (p1 == null) return;
+    if (!/^\d{4,8}$/.test(p1)) { toast('O PIN deve ter de 4 a 8 números'); return; }
+    const p2 = await promptPin('Repita o PIN');
+    if (p2 !== p1) { toast('Os PINs não conferem'); return; }
+    S.pinHash = await hashPin(p1); await DB.put('meta', S.pinHash, 'pin');
+  } else {
+    const p = await promptPin('Digite o PIN');
+    if (p == null) return;
+    if ((await hashPin(p)) !== S.pinHash) { toast('PIN incorreto'); return; }
+  }
+  openConfig();
+}
+
+/* ---------- visualizador (modo criança) ---------- */
+function openViewer(list, startIdx) {
+  let idx = startIdx, urls = [], token = 0, showVid = false, audioUrl = null;
+  const audio = new Audio();
+  audio.preservesPitch = true; audio.webkitPreservesPitch = true;
+  const mouth = createMouth();
+  const stage = h('div', { class: 'vstage' });
+  const grid = h('div', { class: 'vgrid' }, stage, mouth.el);
+  const word = h('div', { class: 'vword' });
+  const bListen = h('button', { class: 'vb', onclick: () => play('normal') }, '🔊 Ouvir');
+  const bSlow = h('button', { class: 'vb alt', onclick: () => play('slow') }, '🐢 Devagar');
+  const bMouth = h('button', { class: 'vb alt', onclick: () => play('mouth') }, '👄 Só a boca');
+  const bVideo = h('button', { class: 'vb alt', onclick: toggleVideo }, '🎬 Vídeo');
+  const bPrev = h('button', { class: 'vb alt', style: 'min-width:70px', onclick: () => show(idx - 1), 'aria-label': 'Anterior' }, '◀');
+  const bNext = h('button', { class: 'vb alt', style: 'min-width:70px', onclick: () => show(idx + 1), 'aria-label': 'Próxima' }, '▶');
+  const ctl = h('div', { class: 'vctl' }, list.length > 1 ? bPrev : null, bListen, bSlow, bMouth, bVideo, list.length > 1 ? bNext : null);
+  const train = S.settings.train ? h('div', { class: 'vctl' }, [['tentou', '🙂 Tentou'], ['som', '🔈 Fez som'], ['palavra', '🗣 Falou']].map(([t, l]) => h('button', { class: 'vb tr', onclick: () => { logEvent(list[idx], t); toast('Registrado ✓', 1200); } }, l))) : null;
+  const root = h('div', { class: 'overlay viewer' }, h('button', { class: 'vx', onclick: close, 'aria-label': 'Fechar' }, '✕'), grid, word, ctl, train);
+  document.body.append(root);
+  const back = pushBack(close);
+  const mk = b => { const u = URL.createObjectURL(b); urls.push(u); return u; };
+  function stopAll() { token++; try { audio.pause(); } catch (e) {} TTS.stop(); mouth.stop(); }
+  function close() { stopAll(); mouth.destroy(); audio.removeAttribute('src'); urls.forEach(u => URL.revokeObjectURL(u)); root.remove(); popBack(back); }
+  function renderStage(w) {
+    stage.replaceChildren();
+    if (w.img) stage.append(h('img', { class: 'vimg', src: mk(w.img), alt: w.text, draggable: false }));
+    else stage.append(h('div', { class: 'vph' }, w.text));
+  }
+  function show(i) {
+    stopAll();
+    urls.forEach(u => URL.revokeObjectURL(u)); urls = []; audioUrl = null; showVid = false;
+    idx = (i + list.length) % list.length;
+    const w = list[idx];
+    renderStage(w);
+    word.textContent = w.text;
+    const useMouth = S.settings.mouth && w.mouth !== false;
+    mouth.el.style.display = useMouth ? '' : 'none';
+    grid.className = 'vgrid' + (useMouth ? ' withmouth' : '');
+    bMouth.style.display = useMouth ? '' : 'none';
+    bVideo.style.display = w.video ? '' : 'none';
+    if (S.settings.autoplay) play('normal');
+  }
+  async function play(mode) {
+    const w = list[idx];
+    stopAll();
+    const my = token;
+    if (showVid) { showVid = false; renderStage(w); }
+    logEvent(w, 'ouviu');
+    if (mode === 'mouth') { mouth.begin(w.text, timedDriver(Math.max(1.6, estDur(w.text) * 2.2))); return; }
+    const slow = mode === 'slow';
+    if (w.audio) {
+      if (!audioUrl) audioUrl = mk(w.audio);
+      audio.src = audioUrl;
+      const rate = slow ? S.settings.slowRate : 1;
+      audio.defaultPlaybackRate = rate; audio.playbackRate = rate;
+      const range = await voiceRange(w);
+      if (my !== token) return;
+      const drv = {
+        finished: false,
+        progress() { const d = audio.duration, r = range || [0, isFinite(d) ? d : 1.2]; const p = (audio.currentTime - r[0]) / (r[1] - r[0]); return (p < 0 || p > 1) ? null : p; },
+        done() { return this.finished; }
+      };
+      audio.onended = audio.onpause = () => { drv.finished = true; };
+      try { audio.currentTime = 0; await audio.play(); } catch (e) { toast('Não foi possível tocar o som'); return; }
+      if (my !== token) return;
+      mouth.begin(w.text, drv);
+    } else {
+      const rate = slow ? Math.min(S.settings.ttsRate, 0.5) : S.settings.ttsRate;
+      const dur = estDur(w.text) / rate;
+      let t0 = null;
+      const drv = {
+        finished: false,
+        progress() { return t0 == null ? null : (performance.now() - t0) / 1000 / dur; },
+        done() { return this.finished || (t0 != null && (performance.now() - t0) / 1000 > dur + .8); }
+      };
+      TTS.speak(w.text, rate, () => { t0 = performance.now(); }, () => { drv.finished = true; });
+      mouth.begin(w.text, drv);
+    }
+  }
+  function toggleVideo() {
+    const w = list[idx];
+    if (!w.video) return;
+    stopAll();
+    showVid = true;
+    stage.replaceChildren();
+    const v = h('video', { class: 'vimg', src: mk(w.video), playsInline: true, controls: true, autoplay: true });
+    v.addEventListener('ended', () => { showVid = false; renderStage(w); });
+    stage.append(v);
+    v.play().catch(() => {});
+    logEvent(w, 'ouviu');
+  }
+  show(idx);
+}
+
+/* ---------- modo adulto ---------- */
+function openConfig() {
+  let tab = 'words', cfgUrls = [];
+  const root = h('div', { class: 'overlay cfg' });
+  document.body.append(root);
+  const back = pushBack(close);
+  function close() { cfgUrls.forEach(u => URL.revokeObjectURL(u)); root.remove(); popBack(back); renderHome(); }
+  async function render() {
+    cfgUrls.forEach(u => URL.revokeObjectURL(u)); cfgUrls = [];
+    const tb = (id, l) => h('button', { class: 'tab' + (tab === id ? ' on' : ''), onclick: () => { tab = id; render(); } }, l);
+    const body = h('div', { class: 'cfgbody' });
+    root.replaceChildren(
+      h('header', { class: 'cfgtop' }, h('h2', null, 'Modo adulto'), h('button', { class: 'btn sec', onclick: close }, 'Sair')),
+      h('nav', { class: 'tabs' }, tb('words', 'Palavras'), tb('log', 'Registro'), tb('set', 'Ajustes')), body);
+    if (tab === 'words') wordsTab(body);
+    else if (tab === 'log') await logTab(body);
+    else settingsTab(body);
+  }
+  function wordsTab(box) {
+    box.append(h('button', { class: 'btn big', onclick: async () => { if (await editWord(null)) { await loadAll(); render(); } } }, '＋ Nova palavra'));
+    if (!S.words.length) box.append(h('p', { class: 'muted' }, 'Nenhuma palavra criada ainda.'));
+    S.words.forEach((w, i) => {
+      let th;
+      if (w.img) { const u = URL.createObjectURL(w.img); cfgUrls.push(u); th = h('img', { class: 'th', src: u, alt: '' }); }
+      else th = h('div', { class: 'th' }, w.text.slice(0, 1).toUpperCase());
+      box.append(h('div', { class: 'item' }, th,
+        h('div', { class: 'nm' }, w.text, w.audio ? h('span', { class: 'badge' }, '🔊') : h('span', { class: 'badge' }, 'voz do aparelho'), w.video ? h('span', { class: 'badge' }, '🎬') : null, w.target ? h('span', { class: 'badge' }, '⭐') : null),
+        h('button', { class: 'btn sm sec', disabled: i === 0, onclick: () => move(i, -1), 'aria-label': 'Subir' }, '▲'),
+        h('button', { class: 'btn sm sec', disabled: i === S.words.length - 1, onclick: () => move(i, 1), 'aria-label': 'Descer' }, '▼'),
+        h('button', { class: 'btn sm', onclick: async () => { if (await editWord(w)) { await loadAll(); render(); } } }, '✎ Editar'),
+        h('button', { class: 'btn sm dang', onclick: async () => { if (await confirmModal('Apagar “' + w.text + '”?', 'Apagar', true)) { await DB.del('words', w.id); await loadAll(); render(); } }, 'aria-label': 'Apagar' }, '🗑')));
+    });
+  }
+  async function move(i, dir) {
+    const a = S.words[i], b = S.words[i + dir];
+    if (!a || !b) return;
+    const oa = a.order ?? a.id, ob = b.order ?? b.id;
+    a.order = ob; b.order = oa;
+    await DB.put('words', a); await DB.put('words', b);
+    await loadAll(); render();
+  }
+  async function logTab(box) {
+    const logs = await DB.all('logs');
+    const since = Date.now() - 7 * 864e5, by = {};
+    for (const l of logs) { const r = by[l.wordId] || (by[l.wordId] = { ouviu: 0, tentou: 0, som: 0, palavra: 0, t: 0 }); if (l.ts >= since && r[l.type] != null) r[l.type]++; r.t++; }
+    box.append(h('p', { class: 'muted' }, 'Últimos 7 dias. “Tentou”, “Fez som” e “Falou” são marcados por você no modo treino (Ajustes › mostrar botões de registro).'));
+    const rows = S.words.map(w => { const r = by[w.id] || { ouviu: 0, tentou: 0, som: 0, palavra: 0, t: 0 }; return h('tr', null, h('td', null, w.text), h('td', null, r.ouviu), h('td', null, r.tentou), h('td', null, r.som), h('td', null, r.palavra), h('td', null, r.t)); });
+    box.append(h('table', null, h('thead', null, h('tr', null, ['Palavra', 'Ouviu', 'Tentou', 'Fez som', 'Falou', 'Total'].map(t => h('th', null, t)))), h('tbody', null, rows)));
+    box.append(h('div', { class: 'row' },
+      h('button', { class: 'btn', onclick: async () => {
+        const names = Object.fromEntries(S.words.map(w => [w.id, w.text]));
+        const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+        const csv = '﻿data,hora,palavra,tipo\n' + logs.sort((a, b) => a.ts - b.ts).map(l => { const d = new Date(l.ts); return [d.toLocaleDateString('pt-BR'), d.toLocaleTimeString('pt-BR'), q(names[l.wordId] || '?'), l.type].join(','); }).join('\n');
+        try { toast('Salvo: ' + await saveFile('palavras-registro.csv', new Blob([csv], { type: 'text/csv' })), 4000); } catch (e) { toast('Erro: ' + e.message); }
+      } }, 'Exportar CSV'),
+      h('button', { class: 'btn dang', onclick: async () => { if (await confirmModal('Apagar todo o registro?', 'Apagar', true)) { await DB.clear('logs'); render(); } } }, 'Limpar registro')));
+  }
+  function settingsTab(box) {
+    const sw = (label, key) => h('label', { class: 'sw' }, h('input', { type: 'checkbox', checked: !!S.settings[key], onchange: e => { S.settings[key] = e.target.checked; saveSettings(); } }), label);
+    const rg = (label, key, min, max, step) => { const out = h('b', null, S.settings[key]); return h('div', null, h('div', { class: 'row' }, h('span', { class: 'grow' }, label), out), h('input', { type: 'range', min, max, step, value: S.settings[key], style: 'width:100%', oninput: e => { S.settings[key] = parseFloat(e.target.value); out.textContent = S.settings[key]; saveSettings(); } })); };
+    box.append(
+      h('div', { class: 'panel' }, h('h3', null, 'Reprodução'),
+        sw('Tocar o som automaticamente ao abrir a palavra', 'autoplay'),
+        sw('Mostrar a boca animada (quando a palavra permitir)', 'mouth'),
+        sw('Mostrar botões de registro (Tentou / Fez som / Falou) — modo treino com adulto', 'train'),
+        rg('Velocidade do botão “Devagar” (áudio gravado)', 'slowRate', 0.4, 0.9, 0.05),
+        rg('Velocidade da voz do aparelho', 'ttsRate', 0.5, 1.2, 0.05)),
+      h('div', { class: 'panel' }, h('h3', null, 'PIN do modo adulto'),
+        h('button', { class: 'btn sec', onclick: async () => {
+          const p1 = await promptPin('Novo PIN (4 a 8 números)'); if (p1 == null) return;
+          if (!/^\d{4,8}$/.test(p1)) { toast('O PIN deve ter de 4 a 8 números'); return; }
+          const p2 = await promptPin('Repita o novo PIN'); if (p2 !== p1) { toast('Os PINs não conferem'); return; }
+          S.pinHash = await hashPin(p1); await DB.put('meta', S.pinHash, 'pin'); toast('PIN alterado');
+        } }, 'Alterar PIN')),
+      h('div', { class: 'panel' }, h('h3', null, 'Backup'),
+        h('p', { class: 'muted small', style: 'margin:0' }, 'Exporta palavras, imagens, sons, vídeos e registro em um arquivo .zip. Para usar em outro aparelho, importe o arquivo lá.'),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn', onclick: exportBackup }, 'Exportar backup'),
+          h('button', { class: 'btn sec', onclick: importBackup }, 'Importar backup'))),
+      h('div', { class: 'panel' }, h('h3', null, 'Créditos dos arquivos baixados'), creditsList(), storageInfo()));
+  }
+  function creditsList() {
+    const items = [];
+    S.words.forEach(w => (w.credits || []).forEach(c => items.push(h('li', null, h('b', null, w.text + ': '), c.text))));
+    return items.length ? h('ul', { class: 'small', style: 'margin:0;padding-left:20px' }, items) : h('p', { class: 'muted small', style: 'margin:0' }, 'Nenhum arquivo baixado da internet.');
+  }
+  function storageInfo() {
+    const p = h('p', { class: 'muted small', style: 'margin:0' }, '');
+    if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e => { p.textContent = 'Espaço usado pelo app: ' + fmtSize(e.usage || 0); }).catch(() => {});
+    return p;
+  }
+  async function exportBackup() {
+    try {
+      toast('Gerando backup…', 60000);
+      const files = [], words = [];
+      S.words.forEach((w, i) => {
+        const e = { text: w.text, target: !!w.target, mouth: w.mouth !== false, credits: w.credits || [], order: w.order ?? w.id };
+        for (const k of ['img', 'audio', 'video']) if (w[k]) { const f = 'media/' + i + '-' + k + '.' + extOf(w[k]); files.push({ name: f, data: w[k] }); e[k] = { file: f, type: w[k].type }; }
+        words.push(e);
+      });
+      const idxById = Object.fromEntries(S.words.map((w, i) => [w.id, i]));
+      const logs = (await DB.all('logs')).filter(l => idxById[l.wordId] != null).map(l => ({ w: idxById[l.wordId], ts: l.ts, type: l.type }));
+      files.unshift({ name: 'manifest.json', data: JSON.stringify({ app: 'palavras', version: 1, exported: new Date().toISOString(), words, logs }) });
+      const zip = await makeZip(files);
+      const d = new Date(), pad = n => String(n).padStart(2, '0');
+      const name = `palavras-backup-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.zip`;
+      toast('Backup salvo: ' + await saveFile(name, zip), 5000);
+    } catch (e) { toast('Erro no backup: ' + (e.message || e), 5000); }
+  }
+  async function importBackup() {
+    const f = await pickFile('.zip,application/zip');
+    if (!f) return;
+    try {
+      const files = await readZip(f);
+      if (!files['manifest.json']) throw new Error('Arquivo de backup inválido');
+      const m = JSON.parse(await files['manifest.json'].text());
+      let base = Math.max(0, ...S.words.map(w => w.order ?? w.id));
+      const ids = [];
+      for (const w of m.words) {
+        const rec = { text: w.text, target: !!w.target, mouth: w.mouth !== false, credits: w.credits || [], order: ++base, created: Date.now(), img: null, audio: null, video: null };
+        for (const k of ['img', 'audio', 'video']) if (w[k] && files[w[k].file]) rec[k] = new Blob([files[w[k].file]], { type: w[k].type || '' });
+        ids.push(await DB.put('words', rec));
+      }
+      for (const l of (m.logs || [])) if (ids[l.w] != null) await DB.put('logs', { wordId: ids[l.w], ts: l.ts, type: l.type });
+      await loadAll(); toast(m.words.length + ' palavra(s) importada(s)'); render();
+    } catch (e) { toast('Erro ao importar: ' + (e.message || e), 5000); }
+  }
+  render();
+}
+
+/* ---------- editor de palavra ---------- */
+function editWord(orig) {
+  return new Promise(resolve => {
+    const d = orig ? { ...orig, credits: [...(orig.credits || [])] } : { text: '', img: null, audio: null, video: null, mouth: true, target: false, credits: [] };
+    const root = h('div', { class: 'overlay ed' });
+    document.body.append(root);
+    let urls = [], saved = false;
+    const back = pushBack(() => finish(false));
+    function finish(ok) { urls.forEach(u => URL.revokeObjectURL(u)); root.remove(); popBack(back); resolve(ok); }
+    const mk = b => { const u = URL.createObjectURL(b); urls.push(u); return u; };
+    const textInp = h('input', { type: 'text', value: d.text, placeholder: 'Ex.: água, mamãe, bola', maxLength: 40 });
+    textInp.addEventListener('input', () => { d.text = textInp.value; });
+
+    function setMedia(kind, blob, credit) {
+      d[kind] = blob;
+      d.credits = d.credits.filter(c => c.kind !== kind);
+      if (blob && credit) d.credits.push({ kind, text: credit });
+      drawAll();
+    }
+    async function fromFile(kind, accept, maxMB) {
+      const f = await pickFile(accept);
+      if (!f) return;
+      if (f.size > maxMB * 1e6 && !(await confirmModal('Arquivo grande (' + fmtSize(f.size) + '). Clipes curtos são melhores. Usar mesmo assim?', 'Usar'))) return;
+      setMedia(kind, await fileToBlob(f), null);
+    }
+    const searchTerm = () => (d.text || '').trim();
+    function box(kind, title, hint, previewFn, buttons) {
+      const el = h('div', { class: 'panel' });
+      const draw = () => {
+        el.replaceChildren(h('h3', null, title), d[kind] ? h('div', { class: 'prev' }, previewFn(d[kind]), h('span', { class: 'muted small' }, fmtSize(d[kind].size))) : h('p', { class: 'muted small', style: 'margin:0' }, hint),
+          h('div', { class: 'row' }, buttons, d[kind] ? h('button', { class: 'btn sm dang', onclick: () => setMedia(kind, null) }, '✖ Remover') : null),
+          ...d.credits.filter(c => c.kind === kind).map(c => h('p', { class: 'muted small', style: 'margin:0' }, 'Crédito: ' + c.text)));
+      };
+      return { el, draw };
+    }
+    const doSearch = async kind => { const r = await searchModal(kind, searchTerm()); if (r) setMedia(kind, r.blob, r.credit); };
+    const doCapture = async (kind, target) => { const b = await captureModal(kind); if (b) setMedia(target, b, null); };
+    const secs = [
+      box('img', 'Imagem', 'Uma foto real do objeto costuma funcionar melhor que desenhos.', b => h('img', { src: mk(b), alt: '' }), [
+        h('button', { class: 'btn sm', onclick: () => doCapture('photo', 'img') }, '📷 Foto'),
+        h('button', { class: 'btn sm sec', onclick: () => fromFile('img', 'image/*', 15) }, '📁 Arquivo'),
+        h('button', { class: 'btn sm sec', onclick: () => doSearch('image') }, '🌐 Buscar')]),
+      box('audio', 'Som da palavra', 'Sem som gravado, o app usa a voz do aparelho. Grave a voz de um adulto para o som ficar mais natural.', b => h('audio', { src: mk(b), controls: true }), [
+        h('button', { class: 'btn sm', onclick: () => doCapture('audio', 'audio') }, '🎙 Gravar'),
+        h('button', { class: 'btn sm sec', onclick: () => fromFile('audio', 'audio/*', 10) }, '📁 Arquivo'),
+        h('button', { class: 'btn sm sec', onclick: () => doSearch('audio') }, '🌐 Buscar'),
+        h('button', { class: 'btn sm sec', onclick: () => { if (!searchTerm()) { toast('Digite a palavra primeiro'); return; } TTS.speak(searchTerm(), S.settings.ttsRate); } }, '🔈 Testar voz do aparelho')]),
+      box('video', 'Vídeo curto (opcional)', 'Ex.: o(a) fonoaudiólogo(a) mostrando como posicionar a boca ou o gesto da palavra.', b => h('video', { src: mk(b), controls: true, playsInline: true }), [
+        h('button', { class: 'btn sm', onclick: () => doCapture('video', 'video') }, '🎥 Gravar'),
+        h('button', { class: 'btn sm sec', onclick: () => fromFile('video', 'video/*', 40) }, '📁 Arquivo'),
+        h('button', { class: 'btn sm sec', onclick: () => doSearch('video') }, '🌐 Buscar')])
+    ];
+    function drawAll() { secs.forEach(s => s.draw()); }
+    async function save() {
+      const text = d.text.trim();
+      if (!text) { toast('Digite a palavra'); textInp.focus(); return; }
+      const rec = { ...(orig || {}), text, img: d.img, audio: d.audio, video: d.video, mouth: d.mouth, target: d.target, credits: d.credits.filter(c => d[c.kind]) };
+      if (!orig) { delete rec.id; rec.order = nextOrder(); rec.created = Date.now(); }
+      try { await DB.put('words', rec); saved = true; finish(true); } catch (e) { toast('Erro ao salvar: ' + (e.message || e), 5000); }
+    }
+    root.append(
+      h('header', { class: 'cfgtop' }, h('h2', null, orig ? 'Editar palavra' : 'Nova palavra'),
+        h('div', { class: 'row' }, h('button', { class: 'btn sec', onclick: () => finish(false) }, 'Cancelar'), h('button', { class: 'btn', onclick: save }, 'Salvar'))),
+      h('div', { class: 'edbody' },
+        h('div', { class: 'panel' }, h('h3', null, 'Palavra'), textInp),
+        ...secs.map(s => s.el),
+        h('div', { class: 'panel' }, h('h3', null, 'Opções'),
+          h('label', { class: 'sw' }, h('input', { type: 'checkbox', checked: d.mouth, onchange: e => { d.mouth = e.target.checked; } }), 'Mostrar boca animada nesta palavra'),
+          h('label', { class: 'sw' }, h('input', { type: 'checkbox', checked: d.target, onchange: e => { d.target = e.target.checked; } }), '⭐ Alvo da semana (aparece no filtro “Alvos”)'),
+          h('p', { class: 'muted small', style: 'margin:0' }, 'A boca é uma animação aproximada, feita a partir da escrita da palavra. Ela ajuda a chamar atenção para a boca, mas não substitui o modelo da fonoaudióloga.'))));
+    drawAll();
+    setTimeout(() => { if (!orig) textInp.focus(); }, 80);
+  });
+}
+
+/* ====================== início ====================== */
+(async function init() {
+  try {
+    await DB.open();
+    await loadAll();
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  } catch (e) {
+    $('#home').append(h('div', { class: 'empty' }, 'Não foi possível abrir o armazenamento do app: ' + (e.message || e)));
+    return;
+  }
+  renderHome();
+})();
+</script>
+</body>
+</html>
