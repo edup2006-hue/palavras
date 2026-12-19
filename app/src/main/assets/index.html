@@ -75,6 +75,14 @@ th:first-child,td:first-child{text-align:left}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .rgrid .res{flex-direction:column;text-align:center}
 .rgrid .res img{width:100%;height:110px}
+/* guia */
+.guia{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
+.gi{display:flex;gap:12px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 4px #1f2a370f}
+.gi .ic{font-size:1.6rem;line-height:1.2;flex:0 0 36px;text-align:center}
+.gi p{margin:4px 0 0;line-height:1.45}
+.gpe{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 20px;text-align:center}
+.gpe .btn{width:100%;max-width:420px}
+.info{width:48px;height:48px;border-radius:50%;background:var(--accent2);color:var(--accent);font-weight:800;font-size:1.3rem;font-family:Georgia,serif}
 /* viewer */
 .viewer{background:#fff;padding:12px 16px 16px;gap:10px;overflow:hidden}
 .vx{position:absolute;top:12px;right:12px;width:56px;height:56px;border-radius:50%;background:#e3ebf4;font-size:1.5rem;z-index:2}
@@ -691,6 +699,33 @@ function searchModal(kind, query) {
   });
 }
 
+/* ====================== guia (primeira abertura e menu Sobre) ====================== */
+const APP_VERSION = '1.1';
+const GUIDE = [
+  ['👆', 'Usar', 'Toque em uma figura para abrir a palavra. Os botões são Ouvir, Devagar, Só a boca e Vídeo, conforme o que a palavra tiver.'],
+  ['⚙', 'Modo adulto', 'Segure o ⚙ por 1 segundo. Na primeira vez, crie um PIN de 4 a 8 números. Ele impede que a criança altere as palavras.'],
+  ['＋', 'Criar palavras', 'No modo adulto, toque em “Nova palavra” e escolha imagem, som e vídeo curto. Dá para gravar, usar um arquivo ou buscar na internet. Sem som gravado, o app usa a voz do aparelho.'],
+  ['📊', 'Registro', 'Mostra quantas vezes cada palavra foi ouvida. Para anotar Tentou, Fez som e Falou, ligue os botões de registro em Ajustes.'],
+  ['📴', 'Sem internet', 'Tudo fica salvo no aparelho. A internet só é necessária para buscar imagens, sons e vídeos. Para a voz funcionar offline, baixe a voz em português nas configurações do Android.'],
+  ['💾', 'Backup', 'Desinstalar o app ou limpar os dados apaga as palavras. Em Ajustes, use “Exportar backup” e guarde o arquivo .zip.'],
+  ['👄', 'Boca animada', 'É uma animação aproximada, para chamar a atenção para a boca. Não substitui o modelo e as orientações da fonoaudióloga.']
+];
+function guideContent() {
+  return [h('p', { style: 'margin:0;line-height:1.5' }, 'Aplicativo para criar palavras com figura, som e vídeo, e treinar a escuta e a fala.'),
+    h('div', { class: 'guia' }, GUIDE.map(([ic, t, p]) => h('div', { class: 'gi' }, h('span', { class: 'ic', 'aria-hidden': 'true' }, ic), h('div', null, h('b', null, t), h('p', null, p))))),
+    h('p', { class: 'muted small', style: 'margin:0' }, 'Palavras, versão ' + APP_VERSION + '. Pictogramas da busca: Sergio Palao, ARASAAC (arasaac.org), Governo de Aragão, licença CC BY-NC-SA.')];
+}
+function openGuide(first) {
+  const root = h('div', { class: 'overlay', role: 'dialog', 'aria-label': 'Sobre o aplicativo' });
+  const back = pushBack(close);
+  function close() { root.remove(); popBack(back); if (first) DB.put('meta', true, 'guideSeen').catch(() => {}); }
+  root.append(h('header', { class: 'cfgtop' }, h('h2', null, first ? 'Boas-vindas ao Palavras' : 'Sobre o aplicativo')),
+    h('div', { class: 'cfgbody grow', style: 'flex:1 0 auto' }, guideContent()),
+    h('div', { class: 'gpe' }, first ? h('p', { class: 'muted small', style: 'margin:0 0 8px' }, 'Para rever, abra o modo adulto e toque em Sobre.') : null,
+      h('button', { class: 'btn big', onclick: close }, first ? 'Começar' : 'Fechar')));
+  document.body.append(root);
+}
+
 /* ====================== tela principal ====================== */
 let thumbUrls = [];
 function visibleWords() { return S.filter === 'target' ? S.words.filter(w => w.target) : S.words; }
@@ -701,7 +736,8 @@ function renderHome() {
   const chip = (label, f) => h('button', { class: 'chip' + (S.filter === f ? ' on' : ''), onclick: () => { S.filter = f; renderHome(); } }, label);
   const gear = h('button', { class: 'gear', 'aria-label': 'Modo adulto (segure por 1 segundo)', title: 'Segure por 1 segundo' }, '⚙');
   attachLongPress(gear, 1100, enterAdult);
-  root.append(h('header', { class: 'top' }, h('h1', null, 'Palavras'), h('div', { class: 'chips' }, S.words.some(w => w.target) ? [chip('Todas', 'all'), chip('⭐ Alvos', 'target')] : null), gear));
+  root.append(h('header', { class: 'top' }, h('h1', null, 'Palavras'), h('div', { class: 'chips' }, S.words.some(w => w.target) ? [chip('Todas', 'all'), chip('⭐ Alvos', 'target')] : null),
+    S.pinHash ? null : h('button', { class: 'info', 'aria-label': 'Sobre o aplicativo', title: 'Sobre', onclick: () => openGuide(false) }, 'i'), gear));
   if (!list.length) root.append(h('div', { class: 'empty' }, S.words.length ? 'Nenhuma palavra marcada como alvo.' : 'Nenhuma palavra ainda. Segure o ⚙ por 1 segundo para abrir o modo adulto e criar palavras.'));
   const grid = h('main', { class: 'grid' });
   list.forEach((w, i) => {
@@ -836,9 +872,10 @@ function openConfig() {
     const body = h('div', { class: 'cfgbody' });
     root.replaceChildren(
       h('header', { class: 'cfgtop' }, h('h2', null, 'Modo adulto'), h('button', { class: 'btn sec', onclick: close }, 'Sair')),
-      h('nav', { class: 'tabs' }, tb('words', 'Palavras'), tb('log', 'Registro'), tb('set', 'Ajustes')), body);
+      h('nav', { class: 'tabs' }, tb('words', 'Palavras'), tb('log', 'Registro'), tb('set', 'Ajustes'), tb('about', 'Sobre')), body);
     if (tab === 'words') wordsTab(body);
     else if (tab === 'log') await logTab(body);
+    else if (tab === 'about') body.append(...guideContent());
     else settingsTab(body);
   }
   function wordsTab(box) {
@@ -1039,6 +1076,7 @@ function editWord(orig) {
     return;
   }
   renderHome();
+  if (!(await DB.get('meta', 'guideSeen').catch(() => true))) openGuide(true);
 })();
 </script>
 </body>

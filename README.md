@@ -45,3 +45,7 @@ modelo e as pistas da fonoaudióloga.
   download de arquivos (sem limitação de CORS), salvar backup em Downloads, permissões de câmera/microfone.
 - O mesmo `index.html` também abre direto no Chrome (para testar), mas gravação de áudio/vídeo só funciona
   em página segura (https/localhost) — no APK funciona.
+
+## Versão 1.1
+- Tela de boas-vindas na primeira abertura depois de instalar, com as instruções principais.
+- O mesmo conteúdo fica na aba **Sobre** do modo adulto. Enquanto não houver PIN, aparece também um botão **i** na tela inicial.
